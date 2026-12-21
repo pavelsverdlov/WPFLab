@@ -3,16 +3,12 @@ using System.Windows.Input;
 
 namespace WPFLab.LightPropertyGrid.ViewProperties {
     abstract class ViewModelStringProperty : ViewModelProperty {
-        class ChangedCommand : BaseWPFCommand<string> {
+        sealed class ChangedCommand : BaseWPFCommand<string> {
             readonly ViewModelStringProperty pr;
 
-            public ChangedCommand(ViewModelStringProperty viewProperty) {
-                this.pr = viewProperty;
-            }
+            public ChangedCommand(ViewModelStringProperty viewProperty) => pr = viewProperty;
 
-            public override void Execute(string parameter) {
-                pr.UpdateValue(parameter);
-            }
+            public override void Execute(string parameter) => pr.UpdateValue(parameter);
         }
         public ICommand Changed { get; }
 
@@ -36,11 +32,9 @@ namespace WPFLab.LightPropertyGrid.ViewProperties {
             _value = val;
         }
 
-        public override void UpdateValue(string val) {
-            base.UpdateValue(val);
-        }
+        public override void UpdateValue(string val) => base.UpdateValue(val);
         public override void ChangeValue(object? newvalue) {
-            TryChangeValue(ref _value, newvalue?.ToString());
+            _ = TryChangeValue(ref _value, newvalue?.ToString());
             UpdateValue(_value);
             OnPropertyChanged(nameof(Value));
         }

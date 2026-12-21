@@ -1,14 +1,10 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace WPFLab.Threading {
     public sealed class NullVerificationLock<T> where T : class {
         readonly object loker;
 
-        public NullVerificationLock() {
-            this.loker = new object();
-        }
+        public NullVerificationLock() => loker = new object();
         public T Create(ref T obj, Func<T> create) {
             if (obj == null) {
                 lock (loker) {

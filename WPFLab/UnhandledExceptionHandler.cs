@@ -1,19 +1,18 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Runtime.ExceptionServices;
-using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Threading;
 
 namespace WPFLab {
-    class UnhandledExceptionHandler {
+    sealed class UnhandledExceptionHandler {
         readonly IAppLogger logger;
         readonly LabApplication application;
         readonly Dispatcher dispatcher;
 
-        Dictionary<Type, Func<Exception, Exception>> handlers = new Dictionary<Type, Func<Exception, Exception>>();
+        readonly Dictionary<Type, Func<Exception, Exception>> handlers = new();
         Action<string, string>? messageBoxHandler;
         bool isEnabled;
 
@@ -48,24 +47,18 @@ namespace WPFLab {
             isEnabled = false;
         }
 
-        public void AddErrorHandler<T>(Func<Exception, Exception> handler) where T : Exception {
-            handlers[typeof(T)] = handler;
-        }
+        public void AddErrorHandler<T>(Func<Exception, Exception> handler) where T : Exception => handlers[typeof(T)] = handler;
 
         public void RemoveErrorHandler<T>() where T : Exception {
             var type = typeof(T);
             if (!handlers.ContainsKey(type)) { return; }
 
-            handlers.Remove(type);
+            _ = handlers.Remove(type);
         }
 
-        public void SetMessageBoxHandler(Action<string, string> handler) {
-            messageBoxHandler = handler;
-        }
+        public void SetMessageBoxHandler(Action<string, string> handler) => messageBoxHandler = handler;
 
-        void OnFirstChanceException(object? sender, FirstChanceExceptionEventArgs e) {
-            logger.Debug(GetFormattedMessage(e.Exception, out var message, out var stackTrace));
-        }
+        void OnFirstChanceException(object? sender, FirstChanceExceptionEventArgs e) => logger.Debug(GetFormattedMessage(e.Exception, out var message, out var stackTrace));
 
         void OnUnobservedTaskException(object? sender, UnobservedTaskExceptionEventArgs e) {
             e.SetObserved();
@@ -82,17 +75,11 @@ namespace WPFLab {
             Handle(e.Exception);
         }
 
-        void OnDomainUnhandledException(object? sender, UnhandledExceptionEventArgs e) {
-            Handle(e.ExceptionObject as Exception, e.IsTerminating);
-        }
+        void OnDomainUnhandledException(object? sender, UnhandledExceptionEventArgs e) => Handle(e.ExceptionObject as Exception, e.IsTerminating);
 
-        void OnThreadException(object? sender, ThreadExceptionEventArgs e) {
-            Handle(e.Exception);
-        }
+        void OnThreadException(object? sender, ThreadExceptionEventArgs e) => Handle(e.Exception);
 
-        public void Handle(Exception? e) {
-            Handle(e, false);
-        }
+        public void Handle(Exception? e) => Handle(e, false);
 
         void Handle(Exception e, bool isCritical) {
             if (e == null) { return; }
@@ -101,7 +88,7 @@ namespace WPFLab {
             logger.Error($"{message}{Environment.NewLine}{stackTrace}");
 
             if (handlers.TryGetValue(e.GetType(), out var handler)) {
-                handler?.Invoke(e);
+                _ = (handler?.Invoke(e));
                 return;
             }
 
@@ -123,7 +110,7 @@ namespace WPFLab {
                 if (messageBoxHandler != null) {
                     messageBoxHandler(title, message);
                 } else {
-                    MessageBox.Show(title, message);
+                    _ = MessageBox.Show(title, message);
                 }
             }), DispatcherPriority.Send);
         }

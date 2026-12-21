@@ -1,17 +1,17 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using System.ComponentModel.DataAnnotations;
 using System.ComponentModel;
+using System.ComponentModel.DataAnnotations;
+using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Linq;
 using System.Reflection;
 using System.Threading;
-using System.Diagnostics.CodeAnalysis;
 
 namespace WPFLab.LightPropertyGrid.ViewProperties {
     public class GroupViewModelProperties : ViewModelProperty, IViewPropertyValidator {
-        class EmptyValidator : IViewPropertyValidator {
+        sealed class EmptyValidator : IViewPropertyValidator {
             public string? Validate(string propertyName) => null;
         }
 
@@ -21,7 +21,7 @@ namespace WPFLab.LightPropertyGrid.ViewProperties {
         object value;
         readonly IViewModelProxy proxy;
 
-        internal GroupViewModelProperties([NotNull]string title, [NotNull] IViewModelProxy value, [NotNull] IViewPropertyValidator prValidator)
+        internal GroupViewModelProperties([NotNull] string title, [NotNull] IViewModelProxy value, [NotNull] IViewPropertyValidator prValidator)
             : base(title, prValidator) {
             Title = title;
             this.value = value ?? throw new ArgumentNullException(nameof(value));
@@ -60,10 +60,7 @@ namespace WPFLab.LightPropertyGrid.ViewProperties {
             }
             return null;
         }
-        public override void ChangeValue(object? newvalue) {
-            value = newvalue ?? throw new ArgumentNullException(nameof(newvalue));
-            //OnPropertyChanged(nameof(IsChecked));
-        }
+        public override void ChangeValue(object? newvalue) => value = newvalue ?? throw new ArgumentNullException(nameof(newvalue));//OnPropertyChanged(nameof(IsChecked));
 
         void Analyze(object com, PropertyInfo pr) {
             var propertyName = pr.Name;
@@ -100,7 +97,7 @@ namespace WPFLab.LightPropertyGrid.ViewProperties {
                     case TypeCode.Boolean:
                         AddSequence(propertyName, title,
                             val?.ToString() ?? string.Empty,
-                            change, new[] { bool.TrueString, bool.FalseString });
+                            change, [bool.TrueString, bool.FalseString]);
                         break;
                     default:
                         AddPrimitive(propertyName, title, toString(val), change, isReadOnly);
@@ -215,6 +212,6 @@ namespace WPFLab.LightPropertyGrid.ViewProperties {
             }
         }
 
-        
+
     }
 }

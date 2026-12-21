@@ -6,11 +6,11 @@ namespace WPFLab.LightPropertyGrid {
         Hidden,
         Collapsed,
     }
+
+    [AttributeUsage(AttributeTargets.All)]
     public class VisibleAttribute : Attribute {
         public bool IsVisible => Mode != VisibleModes.Collapsed;
         public VisibleModes Mode { get; }
-        public VisibleAttribute(VisibleModes visibility = VisibleModes.Visible) {
-            Mode = visibility;
-        }
+        public VisibleAttribute(VisibleModes visibility = VisibleModes.Visible) => Mode = visibility;
     }
 }

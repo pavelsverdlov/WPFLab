@@ -1,8 +1,6 @@
 ﻿using System;
-using System.Collections.Generic;
 using System.IO;
 using System.Reflection;
-using System.Text;
 
 namespace WPFLab {
     public static class ResourceHelper {
@@ -16,12 +14,8 @@ namespace WPFLab {
                 return reader.ReadToEnd();
             }
         }
-        private static string GetResourcePath(Type owner, string relativePath) {
-            return owner.Namespace + '.' + relativePath;
-        }
-        public static Stream GetEmbeddedStreamResource(Type owner, string resourcePath) {
-            return GetEmbeddedResource(owner.GetTypeInfo().Assembly, GetResourcePath(owner, resourcePath));
-        }
+        private static string GetResourcePath(Type owner, string relativePath) => owner.Namespace + '.' + relativePath;
+        public static Stream GetEmbeddedStreamResource(Type owner, string resourcePath) => GetEmbeddedResource(owner.GetTypeInfo().Assembly, GetResourcePath(owner, resourcePath));
         private static Stream GetEmbeddedResource(Assembly source, string resourcePath) {
             var stream = source.GetManifestResourceStream(resourcePath);
             if (stream == null) {

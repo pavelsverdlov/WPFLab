@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Text;
 using System.Windows;
 using System.Windows.Threading;
 
@@ -11,12 +10,12 @@ namespace WPFLab {
         public Window Dialog { get; set; }
     }
     public interface IDialogRegisterService {
-        IDialogRegisterService Register<TWin,TVM>() 
+        IDialogRegisterService Register<TWin, TVM>()
             where TWin : Window
             where TVM : BaseNotify;
     }
     public abstract class DialogManager : IDialogRegisterService {
-        static Exception NotRegistered(Type type) => new Exception($"{type.Name} is not registered in IDialogRegisterService");
+        static Exception NotRegistered(Type type) => new($"{type.Name} is not registered in IDialogRegisterService");
 
 
         readonly IDependencyResolverService resolverService;
@@ -35,8 +34,8 @@ namespace WPFLab {
             winToVM.Add(typeof(TWin), typeof(TVM));
             return this;
         }
-        public TVM Show<TWin, TVM, TOwner>() 
-            where TWin : Window 
+        public TVM Show<TWin, TVM, TOwner>()
+            where TWin : Window
             where TOwner : Window {
             if (!isRegistered) {
                 Register();
@@ -44,23 +43,23 @@ namespace WPFLab {
             var win = resolverService.ResolveView<TWin>(GetViewModelType<TWin>());
             var dispatcher = resolverService.Resolve<Dispatcher>();
             win.Owner = resolverService.Resolve<TOwner>();
-            dispatcher.InvokeAsync(() => {
+            _ = dispatcher.InvokeAsync(() => {
                 win.Show();
-            });            
-            return (TVM) win.DataContext;
+            });
+            return (TVM)win.DataContext;
         }
         public TVM Show<TWin, TVM>()
-          where TWin : Window{
+          where TWin : Window {
             if (!isRegistered) {
                 Register();
             }
             var vm = GetViewModelType<TWin>();
             var win = resolverService.ResolveView<TWin>(vm);
-            if(win.DataContext is IDialogViewModel dvm) {
+            if (win.DataContext is IDialogViewModel dvm) {
                 dvm.Dialog = win;
             }
             var dispatcher = resolverService.Resolve<Dispatcher>();
-            dispatcher.InvokeAsync(() => {
+            _ = dispatcher.InvokeAsync(() => {
                 win.Show();
             });
             return (TVM)win.DataContext;
@@ -75,15 +74,15 @@ namespace WPFLab {
             if (!isRegistered) {
                 Register();
             }
-            resolverService.ResolveView<TWin>(GetViewModelType<TWin>()).ShowDialog();
+            _ = resolverService.ResolveView<TWin>(GetViewModelType<TWin>()).ShowDialog();
         }
         public TWin GetDialog<TWin>() where TWin : Window {
             if (!isRegistered) {
                 Register();
             }
-            return (TWin)resolverService.ResolveView<TWin>(GetViewModelType<TWin>());
+            return resolverService.ResolveView<TWin>(GetViewModelType<TWin>());
         }
-        
+
 
 
         protected abstract void OnRegister(IDialogRegisterService registrator);

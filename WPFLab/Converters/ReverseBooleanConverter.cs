@@ -1,6 +1,4 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Text;
 using System.Windows.Data;
 
 namespace WPFLab.Converters {
@@ -18,9 +16,7 @@ namespace WPFLab.Converters {
         }
 
         public object ConvertBack(object value, Type targetType, object parameter,
-            System.Globalization.CultureInfo culture) {
-            throw new NotSupportedException();
-        }
+            System.Globalization.CultureInfo culture) => throw new NotSupportedException();
 
         #endregion
     }

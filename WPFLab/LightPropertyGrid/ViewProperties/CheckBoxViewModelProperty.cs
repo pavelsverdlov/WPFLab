@@ -1,7 +1,7 @@
 ﻿using System;
 
 namespace WPFLab.LightPropertyGrid.ViewProperties {
-    class CheckBoxViewModelProperty : ViewModelProperty {
+    sealed class CheckBoxViewModelProperty : ViewModelProperty {
         private bool? isChecked;
 
         public bool? IsChecked {
@@ -18,9 +18,7 @@ namespace WPFLab.LightPropertyGrid.ViewProperties {
             }
         }
         public CheckBoxViewModelProperty(string prName, bool? val, Action<string?> change, IViewPropertyValidator validator)
-            : base(prName, change, validator) {
-            isChecked = val;
-        }
+            : base(prName, change, validator) => isChecked = val;
 
         public override void ChangeValue(object? newvalue) {
             var str = newvalue?.ToString();
@@ -28,7 +26,7 @@ namespace WPFLab.LightPropertyGrid.ViewProperties {
                 return;
             }
             var value = ConvertValue(isChecked);
-            TryChangeValue(ref value, ConvertValue(val));
+            _ = TryChangeValue(ref value, ConvertValue(val));
             UpdateValue(value);
             OnPropertyChanged(nameof(IsChecked));
         }

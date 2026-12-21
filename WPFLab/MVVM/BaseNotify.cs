@@ -1,10 +1,8 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.ComponentModel;
 using System.Linq.Expressions;
 using System.Reflection;
 using System.Runtime.CompilerServices;
-using System.Text;
 using System.Windows.Input;
 
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -13,18 +11,15 @@ namespace WPFLab.MVVM {
     public abstract class BaseNotify : ObservableObject {
         private bool isBusy;
         readonly Cursor currentCursor;
-        public virtual bool IsBusy { 
+        public virtual bool IsBusy {
             get => isBusy;
             set {
                 isBusy = value;
                 Mouse.OverrideCursor = value ? Cursors.Wait : currentCursor;
             }
         }
-        
-        protected BaseNotify() {
-            currentCursor = Mouse.OverrideCursor;
-            //IsBusy = true;            
-        }
+
+        protected BaseNotify() => currentCursor = Mouse.OverrideCursor;//IsBusy = true;            
 
         protected void RefreshProperties() {
             CommandManager.InvalidateRequerySuggested();
@@ -45,18 +40,11 @@ namespace WPFLab.MVVM {
         /// the same as OnPropertyChanged
         /// </summary>
         /// <param name="propertyName"></param>
-        protected void SetPropertyChanged([CallerMemberName] string propertyName = "") {
-            OnPropertyChanged(propertyName);
-            //PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
-        }
+        protected void SetPropertyChanged([CallerMemberName] string propertyName = "") => OnPropertyChanged(propertyName);//PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
 
-        protected void NotifyOfPropertyChange<TProperty>(Expression<Func<TProperty>> property) {
-            SetPropertyChanged(GetMemberName(property));
-        }
+        protected void NotifyOfPropertyChange<TProperty>(Expression<Func<TProperty>> property) => SetPropertyChanged(GetMemberName(property));
 
-        static string GetMemberName<TProperty>(Expression<Func<TProperty>> property) {
-            return GetMemberInfo(property).Name;
-        }
+        static string GetMemberName<TProperty>(Expression<Func<TProperty>> property) => GetMemberInfo(property).Name;
         static MemberInfo GetMemberInfo(Expression expression) {
             var lambdaExpression = (LambdaExpression)expression;
             return
@@ -66,9 +54,7 @@ namespace WPFLab.MVVM {
         }
 
 
-        public virtual void OnLoaded() {
-            IsBusy = false;
-        }
+        public virtual void OnLoaded() => IsBusy = false;
         public virtual void OnUnloaded() { }
     }
 }

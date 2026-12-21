@@ -1,12 +1,11 @@
-﻿using FluentValidation;
-using FluentValidation.Results;
-
-using System;
+﻿using System;
 using System.Collections.Generic;
-using System.ComponentModel;
 using System.Linq.Expressions;
 using System.Reflection;
 using System.Runtime.CompilerServices;
+
+using FluentValidation;
+using FluentValidation.Results;
 
 namespace WPFLab.LightPropertyGrid {
     public interface IViewModelProxy {
@@ -29,9 +28,7 @@ namespace WPFLab.LightPropertyGrid {
         public virtual void OnAnalyzed() { }
 
         protected void UpdateViewProperty<TProperty>(Expression<Func<TProxy, TProperty>> expression, Action<IViewProperty> change) {
-            if(change == null) {
-                throw new ArgumentNullException(nameof(change));
-            }
+            ArgumentNullException.ThrowIfNull(change);
 
             var member = expression.Body as MemberExpression;
             if (member?.Member is PropertyInfo property) {

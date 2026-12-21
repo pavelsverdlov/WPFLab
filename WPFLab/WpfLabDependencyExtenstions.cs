@@ -1,17 +1,13 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace WPFLab {
+﻿namespace WPFLab {
     public static class WpfLabDependencyExtenstions {
         public static IDependencyRegisterService RegisterApplication<T>(this IDependencyRegisterService service, T app) where T : LabApplication {
-            service.Register<T>(x => app);
-            service.Register<LabApplication>(x => app);
-            service.Register(_ => app.Dispatcher);
+            _ = service.Register<T>(x => app);
+            _ = service.Register<LabApplication>(x => app);
+            _ = service.Register(_ => app.Dispatcher);
             return service;
         }
         public static IDependencyRegisterService RegisterUnhandledExceptionHandler(this IDependencyRegisterService service) {
-            service.Register<UnhandledExceptionHandler>();
+            _ = service.Register<UnhandledExceptionHandler>();
             return service;
         }
         //public static IDependencyRegisterService RegisterAppLoger<IImp>(this IDependencyRegisterService service)
@@ -21,7 +17,7 @@ namespace WPFLab {
         //}
         public static IDependencyRegisterService RegisterDialogManager<TDialogManager>(this IDependencyRegisterService service)
             where TDialogManager : DialogManager {
-            service.Register<TDialogManager>();
+            _ = service.Register<TDialogManager>();
             return service;
         }
 

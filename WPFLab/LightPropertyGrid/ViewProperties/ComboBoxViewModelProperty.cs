@@ -1,13 +1,13 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using System.ComponentModel.DataAnnotations;
 using System.ComponentModel;
+using System.ComponentModel.DataAnnotations;
 using System.Reflection;
 using System.Windows.Data;
 
 namespace WPFLab.LightPropertyGrid.ViewProperties {
-    class ComboBoxItem {
+    sealed class ComboBoxItem {
         public string Value { get; }
         public string Display { get; }
         public ComboBoxItem(string value, string disp) {
@@ -15,7 +15,7 @@ namespace WPFLab.LightPropertyGrid.ViewProperties {
             Display = disp;
         }
     }
-    class ComboBoxViewModelProperty : ViewModelProperty {
+    sealed class ComboBoxViewModelProperty : ViewModelProperty {
         public ICollectionView Values { get; }
 
         string current;
@@ -33,7 +33,7 @@ namespace WPFLab.LightPropertyGrid.ViewProperties {
                 obs.Add(cbi);
             }
             Values = CollectionViewSource.GetDefaultView(obs);
-            Values.MoveCurrentToPosition(selectedIndex);
+            _ = Values.MoveCurrentToPosition(selectedIndex);
             Values.CurrentChanged += OnValuesCurrentChanged;
         }
         public ComboBoxViewModelProperty(string prName, Action<string?> change, string current,
@@ -53,7 +53,7 @@ namespace WPFLab.LightPropertyGrid.ViewProperties {
                 obs.Add(cbi);
             }
             Values = CollectionViewSource.GetDefaultView(obs);
-            Values.MoveCurrentToPosition(selectedIndex);
+            _ = Values.MoveCurrentToPosition(selectedIndex);
             Values.CurrentChanged += OnValuesCurrentChanged;
         }
 
@@ -74,9 +74,8 @@ namespace WPFLab.LightPropertyGrid.ViewProperties {
             }
         }
 
-        public override void ChangeValue(object? newvalue) {
-            //TODO: 
+        public override void ChangeValue(object? newvalue) =>
+            //TODO: Implement
             throw new NotImplementedException();
-        }
     }
 }

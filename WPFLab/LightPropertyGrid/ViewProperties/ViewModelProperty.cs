@@ -1,11 +1,6 @@
 ﻿using System;
 using System.ComponentModel;
-using System.Text;
-using WPFLab;
-using System.Windows;
 using System.Diagnostics.CodeAnalysis;
-using System.Collections.Generic;
-using System.Runtime.CompilerServices;
 
 namespace WPFLab.LightPropertyGrid.ViewProperties {
     public abstract class ViewModelProperty : INotifyPropertyChanged, IViewProperty {
@@ -14,18 +9,16 @@ namespace WPFLab.LightPropertyGrid.ViewProperties {
         public string PropertyName { get; }
         public string Title { get; set; }
         public VisibleModes Visible {
-            get {
-                return visibility;
-            }
+            get;
             set {
-                visibility = value;
+                field = value;
                 OnPropertyChanged(nameof(Visible));
             }
         }
         public bool IsReadOnly {
-            get => isReadOnly;
+            get;
             set {
-                isReadOnly = value;
+                field = value;
                 OnPropertyChanged(nameof(IsReadOnly));
             }
         }
@@ -35,10 +28,8 @@ namespace WPFLab.LightPropertyGrid.ViewProperties {
 
         readonly Action<string?> change;
         readonly IViewPropertyValidator validator;
-        VisibleModes visibility;
-        bool isReadOnly;
 
-        protected ViewModelProperty([NotNull]string propertyName, [NotNull] Action<string?> change, [NotNull] IViewPropertyValidator validator) {
+        protected ViewModelProperty([NotNull] string propertyName, [NotNull] Action<string?> change, [NotNull] IViewPropertyValidator validator) {
             PropertyName = propertyName;
             Title = propertyName;
             this.validator = validator;
@@ -75,9 +66,7 @@ namespace WPFLab.LightPropertyGrid.ViewProperties {
             ErrorMessage = validator.Validate(PropertyName);
             OnPropertyChanged(nameof(HasError));
         }
-        
-        protected void OnPropertyChanged([NotNull] string name) {
-            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
-        }
+
+        protected void OnPropertyChanged([NotNull] string name) => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
     }
 }
